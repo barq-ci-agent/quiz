@@ -24,7 +24,10 @@ var AC=null;function beep(f,d,t){if(S.local.mute)return;try{AC=AC||new (window.A
 $('muteBtn').textContent=S.local.mute?'🔇':'🔊';$('muteBtn').onclick=function(){S.local.mute=!S.local.mute;save();$('muteBtn').textContent=S.local.mute?'🔇':'🔊'};
 
 /* nav */
-function show(id){document.querySelectorAll('.scr').forEach(function(e){e.classList.toggle('on',e.id==='s-'+id)});document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.s===id)});window.scrollTo(0,0);Ads.banner(id!=='quiz');document.querySelector('nav').style.display=id==='quiz'?'none':'flex';
+function show(id){document.querySelectorAll('.scr').forEach(function(e){e.classList.toggle('on',e.id==='s-'+id)});document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.s===id)});window.scrollTo(0,0);
+  var full=(id==='quiz'||id==='ludo');
+  Ads.banner(!full);document.querySelector('nav').style.display=full?'none':'flex';
+  if(id!=='ludo'&&window.Ludo)Ludo.stop();
   if(id==='board')board('weekly');if(id==='wallet')wallet();if(id==='me')me();if(id==='home')home()}
 document.querySelectorAll('nav button').forEach(function(b){b.onclick=function(){if(b.dataset.s==='wallet'&&!S.token){openAuth();return}show(b.dataset.s)}});
 
@@ -159,4 +162,20 @@ $('playMix').onclick=function(){start('normal','mix')};
 $('playDaily').onclick=function(){if(!S.token){openAuth();return}start('daily','mix')};
 refreshMe().then(function(){home()});home();
 window.addEventListener('online',function(){refreshMe().then(home)});
+
+/* ---- Ludo ---- */
+var nPlayers=2;
+function startLudo(n){nPlayers=n;Ludo.start(n,onLudoWin)}
+function onLudoWin(who,secs){
+  if(who!==0)return;
+  if(!S.token){toast('كسبت! اعمل حساب عشان النقاط تتحسب');return}
+  api('quiz_ludo_win',{p_token:S.token,p_secs:secs||0}).then(function(x){P=x.profile;toast('كسبت +'+x.points+' نقطة 🎉');refreshMe()}).catch(function(e){toast(msg(e))});
+}
+if(window.Ludo){
+  Ludo.mount();
+  $('mLudo').onclick=function(){show('ludo');startLudo(nPlayers)};
+  $('mQuiz').onclick=function(){var q=$('playMix');if(q)q.scrollIntoView({behavior:'smooth',block:'center'})};
+  $('ludoQuit').onclick=function(){Ludo.stop();show('home')};
+  Array.prototype.forEach.call(document.querySelectorAll('[data-ln]'),function(b){b.onclick=function(){startLudo(Number(b.dataset.ln))}});
+}
 })();
