@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1230">
+<meta name="description" content="سؤال وجواب: لعبة أسئلة عربية في الدين والمعلومات العامة والتاريخ والعلوم والرياضة والجيمز. اجمع نقاط وتحدى الأصدقاء.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png">
+<title>سؤال وجواب</title>
+<style>
+:root{--bg:#0b1230;--bg2:#141c4a;--card:#1a2358;--card2:#222c6c;--gold:#ffc83d;--gold2:#ff9f1c;--tx:#f3f5ff;--mut:#9aa6d9;--ok:#22c55e;--bad:#ef4444;--line:#2c3780}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:radial-gradient(1200px 600px at 50% -10%,#26338a55,transparent),var(--bg);color:var(--tx);font-family:"Segoe UI",Tahoma,system-ui,-apple-system,Arial,sans-serif;font-size:16px}
+#app{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 10px) 12px calc(130px + env(safe-area-inset-bottom))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:30px;padding:7px 12px;font-size:14px;font-weight:700;display:flex;gap:6px;align-items:center}
+.logo{font-size:22px;font-weight:900;background:linear-gradient(90deg,var(--gold),#ff7a3d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 10px;font-size:17px;color:var(--gold)}
+.hero{background:linear-gradient(135deg,#2a3aa8,#5b2fb8);border:0;text-align:center;padding:18px}
+.hero .lv{font-size:13px;opacity:.9}.bar{height:9px;border-radius:9px;background:#ffffff26;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));width:0;transition:width .5s}
+.stats{display:flex;justify-content:space-around;margin-top:8px;font-size:13px}.stats b{display:block;font-size:20px;color:var(--gold)}
+button{font:inherit;font-weight:800;border:0;border-radius:14px;padding:13px 18px;color:#2b1d00;background:linear-gradient(180deg,var(--gold),var(--gold2));cursor:pointer;box-shadow:0 5px 0 #b86f00}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #b86f00}
+button.sec{background:var(--card2);color:var(--tx);box-shadow:0 4px 0 #11184a}button.sec:active{box-shadow:0 1px 0 #11184a}
+button.ghost{background:none;box-shadow:none;color:var(--mut);padding:8px}
+button:disabled{opacity:.5}
+.big{width:100%;font-size:19px;padding:15px}
+.cats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.cat{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:14px 8px;text-align:center;font-weight:800;cursor:pointer;color:var(--tx);box-shadow:none}
+.cat span{display:block;font-size:30px;margin-bottom:4px}.cat small{display:block;color:var(--mut);font-weight:500;font-size:11px;margin-top:2px}
+.cat.rel{border-color:#3fb98655;background:linear-gradient(160deg,#1c3a5e,#22306c)}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}.row:last-child{border:0}
+.scr{display:none}.scr.on{display:block}
+nav{position:fixed;left:0;right:0;bottom:0;background:#0e1640ee;backdrop-filter:blur(8px);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav button{flex:1;background:none;box-shadow:none;color:var(--mut);border-radius:0;padding:8px 0;font-size:12px}nav button span{display:block;font-size:20px}nav button.on{color:var(--gold)}
+#adBanner{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom));height:50px;background:#0c1238;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:#6f7bb8;font-size:12px;z-index:5}
+/* quiz */
+.qhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:14px;color:var(--mut)}
+.timer{height:10px;border-radius:10px;background:#ffffff1f;overflow:hidden;margin-bottom:12px}.timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--ok),var(--gold),var(--bad));background-size:300% 100%;transform-origin:right}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 16px;font-size:21px;font-weight:800;line-height:1.7;text-align:center;min-height:130px;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.qtag{display:inline-block;font-size:12px;color:var(--gold);background:#ffffff12;border-radius:20px;padding:2px 10px;margin-bottom:6px}
+.opt{display:block;width:100%;text-align:right;background:var(--card2);color:var(--tx);border:2px solid var(--line);box-shadow:none;border-radius:16px;padding:15px 16px;margin-bottom:9px;font-size:18px;font-weight:700}
+.opt:active{transform:none;box-shadow:none}
+.opt.ok{background:#14532d;border-color:var(--ok)}.opt.bad{background:#7f1d1d;border-color:var(--bad)}.opt.hide{opacity:.15;pointer-events:none}
+.life{display:flex;gap:8px;margin-top:6px}.life button{flex:1;padding:10px;font-size:14px}
+.pop{position:fixed;left:50%;top:18%;transform:translateX(-50%);font-size:30px;font-weight:900;color:var(--gold);text-shadow:0 2px 10px #000;pointer-events:none;opacity:0}
+.pop.go{animation:pop .9s ease-out}@keyframes pop{0%{opacity:0;transform:translate(-50%,10px) scale(.8)}20%{opacity:1;transform:translate(-50%,0) scale(1.1)}100%{opacity:0;transform:translate(-50%,-40px)}}
+.res{text-align:center}.res .n{font-size:56px;font-weight:900;color:var(--gold)}
+input,select{width:100%;font:inherit;padding:12px;border-radius:12px;border:2px solid var(--line);background:#0e1640;color:var(--tx);margin:4px 0 10px}
+label{font-size:13px;color:var(--mut)}
+.modal{position:fixed;inset:0;background:#050a22ee;display:none;align-items:center;justify-content:center;padding:16px;z-index:20}.modal.on{display:flex}
+.modal .card{width:100%;max-width:420px;margin:0}
+#adFull{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;z-index:30}
+#adFull .box{width:min(86vw,360px);height:240px;border:2px dashed #ffffff55;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#cfd8ff;text-align:center;padding:12px}
+.toast{position:fixed;left:50%;bottom:130px;transform:translateX(-50%);background:#fff;color:#111;padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:.25s;z-index:40;pointer-events:none;max-width:90%;text-align:center}.toast.on{opacity:1}
+.mut{color:var(--mut);font-size:13px}.pos{color:var(--ok)}.neg{color:var(--bad)}.warn{background:#3b2a00;border:1px solid #7a5a00;color:#ffd98a;border-radius:12px;padding:10px;font-size:13px}
+.pill{font-size:12px;padding:2px 9px;border-radius:20px;background:#ffffff1a}.pill.p{background:#7a5a00}.pill.d{background:#14532d}.pill.r{background:#7f1d1d}
+</style>
+</head>
+<body>
+<div id="app">
+ <div class="top"><div class="logo">سؤال وجواب</div><div style="display:flex;gap:6px"><div class="chip" id="chipPts">🪙 <span id="tPts">0</span></div><div class="chip" id="chipStreak">🔥 <span id="tStreak">0</span></div><button class="ghost" id="muteBtn">🔊</button></div></div>
+
+ <section class="scr on" id="s-home">
+  <div class="card hero"><div class="lv" id="hName">مرحباً</div><div style="font-size:24px;font-weight:900" id="hLevel">المستوى 1</div><div class="bar"><i id="hBar"></i></div><div class="mut" id="hXp" style="color:#d6dcff"></div>
+   <div class="stats"><div><b id="hRounds">0/5</b>جولات النهاردة</div><div><b id="hBest">0</b>أفضل ستريك</div></div></div>
+  <button class="big" id="playMix">▶ ابدأ جولة (منوّع)</button>
+  <div style="height:8px"></div>
+  <button class="big sec" id="playDaily">⭐ التحدي اليومي</button>
+  <div class="card" style="margin-top:12px"><h2>اختار تصنيف</h2><div class="cats" id="cats"></div></div>
+  <div class="card" id="modeNote"></div>
+ </section>
+
+ <section class="scr" id="s-quiz">
+  <div class="qhead"><span id="qNum">1/10</span><span id="qScore">0 نقطة</span><button class="ghost" id="qQuit">خروج</button></div>
+  <div class="timer"><i id="qTimer"></i></div>
+  <div class="qcard"><div><div class="qtag" id="qTag"></div><div id="qText"></div></div></div>
+  <div id="qOpts"></div>
+  <div class="life"><button class="sec" id="l5050">50/50</button><button class="sec" id="lSkip">تخطي</button></div>
+ </section>
+
+ <section class="scr" id="s-result"><div class="card res"><div id="rTitle" class="mut"></div><div class="n" id="rN">0/10</div><div id="rPts" style="font-size:22px;font-weight:800"></div><div class="mut" id="rBreak" style="margin:6px 0 12px"></div>
+  <div id="rBtns" style="display:grid;gap:10px"></div></div></section>
+
+ <section class="scr" id="s-board"><div class="card"><h2>المتصدرين</h2><div style="display:flex;gap:8px;margin-bottom:8px"><button class="sec" data-p="daily">النهاردة</button><button class="sec" data-p="weekly">الأسبوع</button><button class="sec" data-p="all">الكل</button></div><div id="bList"></div></div></section>
+
+ <section class="scr" id="s-wallet"><div class="card hero"><div class="lv">رصيدك</div><div style="font-size:36px;font-weight:900" id="wPts">0 نقطة</div><div id="wEgp" style="font-size:18px"></div><div class="bar"><i id="wBar"></i></div><div class="mut" id="wNeed" style="color:#d6dcff"></div></div>
+  <div class="card"><h2>طلب سحب</h2><div class="warn">السحب يدوي: الطلب بيتسجل وبيتراجع قبل التحويل. مفيش تحويل تلقائي. الطلبات اللي فيها تلاعب بتترفض.</div>
+   <label>طريقة الاستلام</label><select id="wMethod"><option value="vodafone">فودافون كاش</option><option value="instapay">إنستاباي</option></select>
+   <label id="wAccLbl">رقم المحفظة (فودافون كاش)</label><input id="wAcc" inputmode="text" dir="ltr" placeholder="01XXXXXXXXX">
+   <label>عدد النقاط (مضاعفات 1000)</label><input id="wAmt" inputmode="numeric" dir="ltr" placeholder="10000">
+   <button class="big" id="wGo">اطلب السحب</button></div>
+  <div class="card"><h2>طلباتك</h2><div id="wList"></div></div>
+  <div class="card"><h2>سجل العمليات</h2><div id="wLedger"></div></div></section>
+
+ <section class="scr" id="s-me"><div class="card" id="meBox"></div>
+  <div class="card"><h2>معلومات</h2><div class="mut" style="line-height:1.9">النقاط بتتحسب على السيرفر وبس. الأسئلة اللي بتلعبها أونلاين مش بتتكرر لحد ما تخلص التصنيف. التدريب بدون نت مش بيزوّد المحفظة. <a href="privacy.html" style="color:var(--gold)">سياسة الخصوصية</a></div></div></section>
+</div>
+
+<div id="adBanner">مساحة إعلان (تجريبي)</div>
+<nav><button class="on" data-s="home"><span>🏠</span>الرئيسية</button><button data-s="board"><span>🏆</span>المتصدرين</button><button data-s="wallet"><span>👛</span>المحفظة</button><button data-s="me"><span>👤</span>حسابي</button></nav>
+
+<div class="modal" id="auth"><div class="card"><h2 id="aTitle">تسجيل الدخول</h2>
+ <label>اسم المستخدم</label><input id="aUser" dir="ltr" autocomplete="username" placeholder="حروف أو أرقام (3 إلى 20)">
+ <label>كلمة السر</label><input id="aPass" type="password" dir="ltr" autocomplete="current-password" placeholder="6 حروف على الأقل">
+ <button class="big" id="aGo">دخول</button><div style="height:8px"></div>
+ <button class="big sec" id="aSwap">إنشاء حساب جديد</button><button class="ghost" id="aClose" style="width:100%">إلغاء</button></div></div>
+<div id="adFull"><div class="box" id="adBox"></div><button class="sec" id="adClose" style="display:none">إغلاق ✕</button></div>
+<div class="pop" id="pop"></div><div class="toast" id="toast"></div>
+<script src="config.js"></script><script src="qbank.js"></script><script src="ads.js"></script><script src="app.js"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})</script>
+</body></html>
