@@ -6,5 +6,5 @@ window.QCFG={
   // Display fallbacks only. The real values live on the server (quiz.config) and win.
   pointsPerEgp:1000, minWithdrawPoints:10000,
   // Ads: replace placeholders in ads.js with a real SDK later.
-  ads:{interstitialEveryNRounds:2, fakeSeconds:3}
+  ads:{interstitialEveryNRounds:3, fakeSeconds:3}
 };

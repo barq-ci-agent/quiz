@@ -38,7 +38,7 @@ button:disabled{opacity:.5}
 .mode .ic{font-size:32px;display:block;line-height:1.1}
 nav{position:fixed;left:0;right:0;bottom:0;background:#0e1640ee;backdrop-filter:blur(8px);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
 nav button{flex:1;background:none;box-shadow:none;color:var(--mut);border-radius:0;padding:8px 0;font-size:12px}nav button span{display:block;font-size:20px}nav button.on{color:var(--gold)}
-#adBanner{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom));height:50px;background:#0c1238;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:#6f7bb8;font-size:12px;z-index:5}
+#adBanner{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom));min-height:50px;max-height:100px;overflow:hidden;background:#0c1238;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:#6f7bb8;font-size:12px;z-index:5}
 /* quiz */
 .qhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:14px;color:var(--mut)}
 .timer{height:10px;border-radius:10px;background:#ffffff1f;overflow:hidden;margin-bottom:12px}.timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--ok),var(--gold),var(--bad));background-size:300% 100%;transform-origin:right}
@@ -117,7 +117,7 @@ label{font-size:13px;color:var(--mut)}
   <div class="card"><h2>معلومات</h2><div class="mut" style="line-height:1.9">النقاط بتتحسب على السيرفر وبس. الأسئلة اللي بتلعبها أونلاين مش بتتكرر لحد ما تخلص التصنيف. التدريب بدون نت مش بيزوّد المحفظة. <a href="privacy.html" style="color:var(--gold)">سياسة الخصوصية</a></div></div></section>
 </div>
 
-<div id="adBanner">مساحة إعلان (تجريبي)</div>
+<div id="adBanner"></div>
 <nav><button class="on" data-s="home"><span>🏠</span>الرئيسية</button><button data-s="board"><span>🏆</span>المتصدرين</button><button data-s="wallet"><span>👛</span>المحفظة</button><button data-s="me"><span>👤</span>حسابي</button></nav>
 
 <div class="modal" id="auth"><div class="card"><h2 id="aTitle">تسجيل الدخول</h2>
