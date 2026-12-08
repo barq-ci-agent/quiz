@@ -2,8 +2,8 @@
 'use strict';
 var $=function(i){return document.getElementById(i)};
 var C=window.QCFG;
-var CATS=[['mix','🎲','منوّع','كل التصنيفات',0],['quran','📖','قرآن','نقاط أعلى',1],['seerah','🕌','سيرة','نقاط أعلى',1],['fiqh','⚖️','فقه','نقاط أعلى',1],['general','🌍','معلومات عامة','',0],['history','🏛️','تاريخ','',0],['science','🔬','علوم','',0],['sports','⚽','رياضة','',0],['games','🎮','جيمز','',0]];
-var CATNAME={};CATS.forEach(function(c){CATNAME[c[0]]=c[1]+' '+c[2]});
+var CATS=[['mix','grid','منوّع','كل التصنيفات',0],['quran','book','قرآن','نقاط أعلى',1],['seerah','mosque','سيرة','نقاط أعلى',1],['fiqh','scale','فقه','نقاط أعلى',1],['general','globe','معلومات عامة','',0],['history','landmark','تاريخ','',0],['science','flask','علوم','',0],['sports','ball','رياضة','',0],['games','gamepad','جيمز','',0]];
+var CATNAME={};CATS.forEach(function(c){CATNAME[c[0]]=c[2]});
 var ERR={auth:'سجّل الدخول من جديد',bad_login:'اسم المستخدم أو كلمة السر غلط',username_taken:'الاسم ده مستخدم، جرّب اسم تاني',bad_username:'الاسم لازم 3 إلى 20 حرف أو رقم',bad_password:'كلمة السر لازم 6 حروف على الأقل',rate_limited:'محاولات كتير، استنى شوية وجرّب',daily_limit:'خلصت جولات النهاردة. تعالى بكرة، أو العب تدريب',daily_done:'عملت التحدي اليومي النهاردة',not_enough_questions:'مفيش أسئلة كفاية في التصنيف',below_min:'أقل مبلغ للسحب هو الحد الأدنى',insufficient:'رصيدك مش كفاية',bad_account:'رقم الحساب غلط',bad_amount:'النقاط لازم تكون من مضاعفات 1000',pending_exists:'عندك طلب سحب لسه معلّق',account_too_new:'الحساب لسه جديد، جرّب بعد يومين',banned:'الحساب موقوف',ad_cap:'وصلت للحد اليومي للإعلانات',lifeline_used:'استخدمت 50/50 في الجولة دي',skip_not_allowed:'التخطي مش متاح',round_closed:'الجولة اتقفلت',too_early:'لسه',forbidden:'غير مسموح'};
 var S=JSON.parse(localStorage.getItem('qz')||'{}');S.local=S.local||{xp:0,rounds:0,seen:[],streak:0,last:'',mute:false};
 function save(){localStorage.setItem('qz',JSON.stringify(S))}
@@ -21,7 +21,8 @@ function msg(e){return ERR[e.code]||(e.code==='offline'?'مفيش اتصال ب�
 
 /* sound */
 var AC=null;function beep(f,d,t){if(S.local.mute)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.type=t||'sine';o.frequency.value=f;g.gain.value=.12;g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
-$('muteBtn').textContent=S.local.mute?'🔇':'🔊';$('muteBtn').onclick=function(){S.local.mute=!S.local.mute;save();$('muteBtn').textContent=S.local.mute?'🔇':'🔊'};
+function muteUI(){var b=$('muteBtn');b.innerHTML='<svg class="ic"><use href="#i-'+(S.local.mute?'mute':'sound')+'"/></svg>';b.classList.toggle('muted',!!S.local.mute)}
+muteUI();$('muteBtn').onclick=function(){S.local.mute=!S.local.mute;save();muteUI()};
 
 /* nav */
 function show(id){document.querySelectorAll('.scr').forEach(function(e){e.classList.toggle('on',e.id==='s-'+id)});document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.s===id)});window.scrollTo(0,0);
@@ -33,17 +34,20 @@ document.querySelectorAll('nav button').forEach(function(b){b.onclick=function()
 
 /* home */
 function lvOf(t){return Math.floor(Math.sqrt(t/100))+1}
+function rateUI(){var box=$('rateBox');if(!box)return;var ppe=Number(cfg.points_per_egp)||1000,min=Number(cfg.min_withdraw_points)||10000;
+  box.innerHTML='<div style="font-size:19px;font-weight:700;color:var(--gold);line-height:1.6">'+num(min)+' نقطة = '+(min/ppe).toFixed(0)+' جنيه</div><div style="margin-top:4px">الحد الأدنى للسحب '+num(min)+' نقطة. طلب التحويل من المحفظة وبيتراجع يدوياً قبل التحويل.</div>'}
 function home(){
-  var cats=$('cats');if(!cats.innerHTML){cats.innerHTML=CATS.map(function(c){return '<button class="cat'+(c[4]?' rel':'')+'" data-c="'+c[0]+'"><span>'+c[1]+'</span>'+c[2]+'<small>'+c[3]+'</small></button>'}).join('');cats.onclick=function(e){var b=e.target.closest('.cat');if(b)start('normal',b.dataset.c)}}
+  Ads.banner(true);rateUI();
+  var cats=$('cats');if(!cats.innerHTML){cats.innerHTML=CATS.map(function(c){return '<button class="cat'+(c[4]?' rel':'')+'" data-c="'+c[0]+'"><span class="ci"><svg class="ic"><use href="#i-'+c[1]+'"/></svg></span>'+c[2]+'<small>'+c[3]+'</small></button>'}).join('');cats.onclick=function(e){var b=e.target.closest('.cat');if(b)start('normal',b.dataset.c)}}
   if(P&&S.token){
-    $('hName').textContent='أهلاً '+P.username;$('hLevel').textContent='المستوى '+P.level;
+    $('hName').textContent='أهلاً '+P.username;$('hLevel').textContent=P.level;
     $('hBar').style.width=Math.max(2,Math.min(100,(P.total_earned-P.level_from)/(P.level_to-P.level_from)*100))+'%';
     $('hXp').textContent=num(P.total_earned)+' / '+num(P.level_to)+' للمستوى اللي بعده';
     $('hRounds').textContent=P.rounds_today+'/'+P.rounds_limit;$('hBest').textContent=P.best_streak;
     $('tPts').textContent=num(P.points);$('tStreak').textContent=P.streak;
     $('modeNote').innerHTML='<div class="mut">أونلاين: النقاط على السيرفر ومتحسّبة للمحفظة. '+P.rounds_limit+' جولات في اليوم + تحدي يومي.</div>';
   }else{
-    var lv=lvOf(S.local.xp);$('hName').textContent='وضع التدريب (بدون حساب)';$('hLevel').textContent='المستوى '+lv;
+    var lv=lvOf(S.local.xp);$('hName').textContent='وضع التدريب (بدون حساب)';$('hLevel').textContent=lv;
     $('hBar').style.width=Math.min(100,(S.local.xp-100*(lv-1)*(lv-1))/(100*lv*lv-100*(lv-1)*(lv-1))*100)+'%';$('hXp').textContent=num(S.local.xp)+' نقطة تدريب (مش بتتحوّل لفلوس)';
     $('hRounds').textContent=S.local.rounds;$('hBest').textContent=S.local.streak;$('tPts').textContent='-';$('tStreak').textContent=S.local.streak;
     $('modeNote').innerHTML='<div style="margin-bottom:10px">سجّل حساب علشان نقاطك تتحسب في المحفظة والمتصدرين.</div><button class="sec" id="goAuth" style="width:100%">تسجيل دخول / حساب جديد</button>';
@@ -128,7 +132,7 @@ function afterRound(next){var n=(C.ads||{}).interstitialEveryNRounds||2;if(round
 
 /* board */
 function board(p){
-  document.querySelectorAll('#s-board [data-p]').forEach(function(b){b.style.opacity=b.dataset.p===p?1:.6;b.onclick=function(){board(b.dataset.p)}});
+  document.querySelectorAll('#s-board [data-p]').forEach(function(b){b.classList.toggle('onp',b.dataset.p===p);b.onclick=function(){board(b.dataset.p)}});
   $('bList').innerHTML='<div class="mut">جاري التحميل…</div>';
   api('quiz_leaderboard',{p_period:p,p_token:S.token||null}).then(function(r){
     var h=r.top.length?r.top.map(function(t){return '<div class="row" style="'+(t.me?'color:var(--gold);font-weight:800':'')+'"><span>'+(t.rank<=3?['🥇','🥈','🥉'][t.rank-1]:t.rank)+' '+esc(t.username)+'</span><b>'+num(t.points)+'</b></div>'}).join(''):'<div class="mut">لسه مفيش لاعبين في الفترة دي.</div>';
@@ -145,7 +149,7 @@ function wallet(){
     var m=S.me||{};$('wList').innerHTML=(m.withdrawals&&m.withdrawals.length)?m.withdrawals.map(function(w){var s=ST[w.status]||[w.status,''];return '<div class="row"><span>'+num(w.points)+' = '+w.amount+' ج<br><span class="mut">'+(w.method==='vodafone'?'فودافون كاش':'إنستاباي')+' · '+esc(w.account)+'</span></span><span><span class="pill '+s[1]+'">'+s[0]+'</span>'+(w.status==='pending'?'<br><button class="ghost" data-cw="'+w.id+'">إلغاء</button>':'')+'</span></div>'}).join(''):'<div class="mut">مفيش طلبات.</div>';
     $('wLedger').innerHTML=(m.ledger&&m.ledger.length)?m.ledger.map(function(l){return '<div class="row"><span>'+(KIND[l.kind]||l.kind)+'<br><span class="mut">'+new Date(l.at).toLocaleString('ar-EG')+'</span></span><b class="'+(l.delta>=0?'pos':'neg')+'" dir="ltr">'+(l.delta>=0?'+':'')+num(l.delta)+'</b></div>'}).join(''):'<div class="mut">مفيش عمليات.</div>'})
 }
-api('quiz_config').then(function(c){Object.keys(c).forEach(function(k){var v=parseFloat(c[k]);cfg[k]=isNaN(v)?c[k]:v})}).catch(function(){});
+api('quiz_config').then(function(c){Object.keys(c).forEach(function(k){var v=parseFloat(c[k]);cfg[k]=isNaN(v)?c[k]:v});rateUI()}).catch(function(){});
 $('wMethod').onchange=function(){$('wAccLbl').textContent=this.value==='vodafone'?'رقم المحفظة (فودافون كاش)':'عنوان إنستاباي أو رقم الموبايل'};
 $('wGo').onclick=function(){var pts=parseInt($('wAmt').value,10);if(!pts){toast('اكتب عدد النقاط');return}if(!confirm('تأكيد سحب '+num(pts)+' نقطة ('+(pts/cfg.points_per_egp)+' جنيه) إلى '+$('wAcc').value+'؟'))return;
   api('quiz_withdraw',{p_token:S.token,p_points:pts,p_method:$('wMethod').value,p_account:$('wAcc').value}).then(function(r){P=r.profile;toast('اتسجل الطلب. هيتراجع ويتحوّل يدوي');$('wAmt').value='';wallet()}).catch(function(e){toast(msg(e))})};

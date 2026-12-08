@@ -1,13 +1,200 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>لوحة الأدمن</title>
-<style>body{font-family:Tahoma,system-ui,sans-serif;max-width:760px;margin:0 auto;padding:14px;background:#f3f5fb;color:#111}input,button,select{font:inherit;padding:10px;border-radius:10px;border:1px solid #bbb}button{background:#2a3aa8;color:#fff;border:0;cursor:pointer}.c{background:#fff;border-radius:12px;padding:12px;margin:10px 0;border:1px solid #dde}.g{color:#0a7a3a}.r{color:#b00}small{color:#667}</style></head><body>
-<h2>طلبات السحب</h2>
-<div><input id="s" type="password" placeholder="مفتاح الأدمن" autocomplete="off"> <select id="st"><option value="pending">معلّقة</option><option value="paid">المدفوعة</option><option value="rejected">المرفوضة</option><option value="all">الكل</option></select> <button id="go">عرض</button></div>
-<div id="stats"></div><div id="out"></div>
-<script src="config.js"></script><script>
-var C=QCFG;function api(f,a){return fetch(C.url+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:C.key,Authorization:'Bearer '+C.key,'Content-Type':'application/json'},body:JSON.stringify(a)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.message);return j})})}
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>لوحة التحكم — سؤال وجواب</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{--bg:#0b1016;--surface:#141d27;--surface2:#1a2531;--line:#26313f;--line2:#2f3d4e;--tx:#e9eef4;--mut:#8fa0b3;--gold:#e3b366;--ok:#3fa87a;--bad:#d9695f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:'PlexAr',Tahoma,system-ui,sans-serif;font-size:15px;line-height:1.8}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 70px}
+h1{font-size:20px;margin:0 0 2px}
+.sub{color:var(--mut);font-size:12.5px;margin-bottom:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.card h2{font-size:14px;margin:0 0 12px;color:var(--gold);font-weight:700}
+label{display:block;font-size:12px;color:var(--mut);margin:10px 0 2px}
+input,select{width:100%;font:inherit;font-size:14.5px;padding:10px;border-radius:9px;border:1px solid var(--line2);background:#0e1720;color:var(--tx)}
+input:focus{outline:none;border-color:#46617d}
+button{font:inherit;font-weight:600;font-size:14px;border:0;border-radius:10px;padding:10px 16px;background:var(--surface2);color:var(--tx);border:1px solid var(--line2);cursor:pointer}
+button:hover{background:#22303f}
+button.pri{background:var(--gold);color:#22190a;border-color:var(--gold)}
+button.danger{background:#3a1c1c;border-color:#5c2a2a;color:#f0b6b0}
+.row{display:grid;gap:10px}
+@media(min-width:640px){.row.two{grid-template-columns:1fr 1fr}.row.three{grid-template-columns:1fr 1fr 1fr}}
+.hint{font-size:12px;color:var(--mut);margin-top:6px}
+.big{font-size:20px;font-weight:700;color:var(--gold)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.wd{border:1px solid var(--line);border-radius:11px;padding:12px;margin-bottom:10px;background:var(--surface2)}
+.wd b{font-weight:700}
+.pill{font-size:11px;padding:2px 8px;border-radius:20px;background:#ffffff14}
+.mut{color:var(--mut);font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td{padding:5px 0;border-bottom:1px solid var(--line)}
+td:last-child{text-align:left;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>لوحة التحكم</h1>
+<div class="sub">سؤال وجواب — إدارة النقاط والتحويل وطلبات السحب</div>
+
+<div class="card">
+  <h2>الدخول</h2>
+  <label>مفتاح الأدمن</label>
+  <input id="key" type="password" placeholder="المفتاح السري" autocomplete="off">
+  <div style="margin-top:10px"><button class="pri" id="login">دخول</button> <span id="loginMsg" class="mut"></span></div>
+</div>
+
+<div id="panel" style="display:none">
+
+  <div class="card">
+    <h2>معدل تحويل النقاط لفلوس</h2>
+    <div class="row two">
+      <div>
+        <label>كام نقطة = 1 جنيه</label>
+        <input id="ppe" inputmode="numeric" placeholder="1000">
+      </div>
+      <div>
+        <label>الحد الأدنى للسحب (نقاط)</label>
+        <input id="minw" inputmode="numeric" placeholder="10000">
+      </div>
+    </div>
+    <div class="hint">المثال الحالي: <b id="ex">10,000 نقطة = 10 جنيه</b> — الرقم اللي بتحطه هنا هو اللي بيتطبق على كل اللاعبين فوراً.</div>
+    <div style="margin-top:12px"><button class="pri" id="saveRate">حفظ المعدل</button> <span id="rateMsg" class="mut"></span></div>
+  </div>
+
+  <div class="card">
+    <h2>المعدل مربوط بإيراد الإعلانات</h2>
+    <div class="row three">
+      <div><label>إيراد الإعلانات الشهري (جنيه)</label><input id="rev" inputmode="numeric" placeholder="0"></div>
+      <div><label>نقاط اتحوّلت لفلوس الشهر ده</label><input id="paidPts" inputmode="numeric" placeholder="0"></div>
+      <div><label>احتياطي للأمان (٪)</label><input id="reserve" inputmode="numeric" placeholder="30" value="30"></div>
+    </div>
+    <div class="hint" id="calc">اكتب الأرقام عشان تشوف المعدل اللي إيرادك بيغطيه.</div>
+    <div style="margin-top:12px"><button id="saveRev">حفظ أرقام الإيراد</button></div>
+  </div>
+
+  <div class="card">
+    <h2>حدود اللعب</h2>
+    <div class="row three">
+      <div><label>جولات في اليوم لكل لاعب</label><input id="dlimit" inputmode="numeric"></div>
+      <div><label>مكافأة إتمام الجولة</label><input id="comp" inputmode="numeric"></div>
+      <div><label>مضاعف التحدي اليومي</label><input id="dmult" inputmode="decimal"></div>
+    </div>
+    <div style="margin-top:12px"><button class="pri" id="saveLimits">حفظ الحدود</button> <span id="limMsg" class="mut"></span></div>
+  </div>
+
+  <div class="card">
+    <h2>مساحات الإعلانات</h2>
+    <table>
+      <tr><td>بانر أسفل الشاشة (كل الشاشات ما عدا الجولة)</td><td>جاهز — مقفول</td></tr>
+      <tr><td>إعلان بيني كل 3 جولات</td><td>جاهز — مقفول</td></tr>
+      <tr><td>مكافأة بمشاهدة إعلان</td><td>جاهز — مقفول</td></tr>
+    </table>
+    <div class="hint">مفيش كود شبكة إعلانات متحطوط في اللعبة. لما تختار شبكة متحقق منها، بتتفعّل من <b>config.js</b> (السطر <b>ads.enabled</b>) وبس.</div>
+  </div>
+
+  <div class="card">
+    <h2>طلبات السحب</h2>
+    <div class="row two">
+      <div><label>الحالة</label><select id="st"><option value="pending">معلّقة</option><option value="paid">المدفوعة</option><option value="rejected">المرفوضة</option><option value="all">الكل</option></select></div>
+      <div style="display:flex;align-items:flex-end"><button class="pri" id="load" style="width:100%">عرض الطلبات</button></div>
+    </div>
+    <div id="stats" class="hint"></div>
+    <div id="out" style="margin-top:12px"></div>
+  </div>
+
+</div>
+</div>
+
+<script src="config.js"></script>
+<script>
+var C=window.QCFG;
+var $=function(i){return document.getElementById(i)};
+var SECRET='';
+function api(f,a){
+  return fetch(C.url+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:C.key,Authorization:'Bearer '+C.key,'Content-Type':'application/json'},body:JSON.stringify(a||{})})
+    .then(function(r){return r.json().then(function(j){if(!r.ok){var e=new Error(j.message||j.hint||'error');e.code=j.message;throw e}return j})});
+}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function load(){api('quiz_admin_list',{p_secret:document.getElementById('s').value,p_status:document.getElementById('st').value}).then(function(r){
- document.getElementById('stats').innerHTML='<p>لاعبين: '+r.stats.users+' · نقاط خارج السحب: '+r.stats.points_outstanding+'</p>';
- document.getElementById('out').innerHTML=r.items.length?r.items.map(function(w){return '<div class="c"><b>#'+w.id+' '+esc(w.username)+'</b> · '+w.amount+' جنيه ('+w.points+' نقطة)<br>'+(w.method==='vodafone'?'فودافون كاش':'إنستاباي')+': <b dir="ltr">'+esc(w.account)+'</b><br><small>عمر الحساب '+w.user_age_days+' يوم · جولات '+w.user_rounds+' · إجمالي مكتسب '+w.user_total_earned+' · جولات مشبوهة '+w.suspect_rounds+'</small><br>الحالة: '+w.status+(w.note?' ('+esc(w.note)+')':'')+(w.status==='pending'?'<div style="margin-top:8px"><button onclick="mark('+w.id+',\'paid\')">تم الدفع</button> <button style="background:#b00" onclick="mark('+w.id+',\'rejected\')">رفض وإرجاع النقاط</button></div>':'')+'</div>'}).join(''):'<p>مفيش طلبات.</p>'}).catch(function(e){document.getElementById('out').innerHTML='<p class="r">'+esc(e.message)+'</p>'})}
-function mark(id,st){var n=prompt('ملاحظة (اختياري)')||null;if(!confirm('تأكيد: '+st))return;api('quiz_admin_mark',{p_secret:document.getElementById('s').value,p_id:id,p_status:st,p_note:n}).then(load).catch(function(e){alert(e.message)})}
-document.getElementById('go').onclick=load;</script></body></html>
+function num(x){return Number(x||0).toLocaleString('en-US')}
+function fmt(n){return Number(n||0).toLocaleString('en-US')}
+
+/* ---------- login ---------- */
+$('login').onclick=function(){
+  var k=$('key').value.trim(); if(!k){$('loginMsg').textContent='اكتب المفتاح';return}
+  $('loginMsg').textContent='بنحمّل…';
+  api('quiz_admin_get_config',{p_secret:k}).then(function(cfg){
+    SECRET=k;$('panel').style.display='block';$('loginMsg').textContent='';
+    fill(cfg);loadW();
+  }).catch(function(e){
+    $('loginMsg').innerHTML='<span class="bad">'+(e.code==='forbidden'||/forbidden|bad_secret/.test(e.code||'')?'المفتاح غلط':'حصلت مشكلة: '+esc(e.code||e.message))+'</span>';
+  });
+};
+function fill(cfg){
+  $('ppe').value=cfg.points_per_egp||1000;
+  $('minw').value=cfg.min_withdraw_points||10000;
+  $('dlimit').value=cfg.daily_round_limit||5;
+  $('comp').value=cfg.completion_bonus||20;
+  $('dmult').value=cfg.daily_mult||1.3;
+  $('rev').value=cfg.ad_revenue_month_egp||'';
+  $('paidPts').value=cfg.points_redeemed_month||'';
+  showEx();calc();
+}
+function showEx(){
+  var ppe=Number($('ppe').value||0);
+  $('ex').textContent = ppe>0 ? (fmt(10000)+' نقطة = '+(10000/ppe).toFixed(0)+' جنيه') : '—';
+}
+function calc(){
+  var rev=Number($('rev').value||0), pts=Number($('paidPts').value||0), res=Number($('reserve').value||0)/100;
+  var ppe=Number($('ppe').value||0);
+  if(!rev&&!pts){$('calc').textContent='اكتب الأرقام عشان تشوف المعدل اللي إيرادك بيغطيه.';return}
+  var payout = ppe>0 ? pts/ppe : 0;
+  var safe = rev*(1-res);
+  var maxPts = ppe>0 ? safe*ppe : 0;
+  var txt='الإيراد '+fmt(rev)+' جنيه، والتحويلات كلفتك '+fmt(payout.toFixed(0))+' جنيه. ';
+  if(payout>safe) txt+='<span class="bad">التحويلات أعلى من الإيراد الآمن ('+fmt(safe.toFixed(0))+' جنيه). قلّل المعدل أو ارفع الإيراد.</span>';
+  else txt+='<span class="ok">في تغطية. أقصى نقاط تقدر تتحوّل بمعدلك الحالي: '+fmt(maxPts.toFixed(0))+' نقطة.</span>';
+  $('calc').innerHTML=txt;
+}
+['ppe','minw','rev','paidPts','reserve'].forEach(function(id){$(id).oninput=function(){showEx();calc()}});
+
+/* ---------- saves ---------- */
+function save(changes,msgEl){
+  $(msgEl).textContent='بنحفظ…';
+  api('quiz_admin_set_config',{p_secret:SECRET,p_changes:changes}).then(function(cfg){
+    fill(cfg);$(msgEl).innerHTML='<span class="ok">اتحفظ</span>';
+    setTimeout(function(){$(msgEl).textContent=''},2500);
+  }).catch(function(e){$(msgEl).innerHTML='<span class="bad">مش اتحفظ: '+esc(e.code||e.message)+'</span>'});
+}
+$('saveRate').onclick=function(){save({points_per_egp:$('ppe').value.trim(),min_withdraw_points:$('minw').value.trim()},'rateMsg')};
+$('saveLimits').onclick=function(){save({daily_round_limit:$('dlimit').value.trim(),completion_bonus:$('comp').value.trim(),daily_mult:$('dmult').value.trim()},'limMsg')};
+$('saveRev').onclick=function(){save({ad_revenue_month_egp:$('rev').value.trim(),points_redeemed_month:$('paidPts').value.trim()},'rateMsg');calc()};
+
+/* ---------- withdrawals ---------- */
+function loadW(){
+  $('out').innerHTML='<div class="mut">بنحمّل…</div>';
+  api('quiz_admin_list',{p_secret:SECRET,p_status:$('st').value}).then(function(r){
+    $('stats').textContent='لاعبين: '+r.stats.users+' · نقاط خارج السحب: '+fmt(r.stats.points_outstanding);
+    $('out').innerHTML=r.items.length?r.items.map(function(w){
+      return '<div class="wd"><b>#'+w.id+' '+esc(w.username)+'</b> <span class="pill">'+esc(w.status)+'</span><br>'+
+        '<span class="big">'+w.amount+' جنيه</span> <span class="mut">('+fmt(w.points)+' نقطة)</span><br>'+
+        (w.method==='vodafone'?'فودافون كاش':'إنستاباي')+': <b dir="ltr">'+esc(w.account)+'</b><br>'+
+        '<span class="mut">عمر الحساب '+w.user_age_days+' يوم · جولات '+w.user_rounds+' · إجمالي مكتسب '+fmt(w.user_total_earned)+' · جولات مشبوهة '+w.suspect_rounds+'</span>'+
+        (w.note?'<br><span class="mut">'+esc(w.note)+'</span>':'')+
+        (w.status==='pending'?'<div style="margin-top:10px;display:flex;gap:8px"><button onclick="mark('+w.id+',\'paid\')">تم الدفع</button><button class="danger" onclick="mark('+w.id+',\'rejected\')">رفض وإرجاع النقاط</button></div>':'')+
+      '</div>';
+    }).join(''):'<div class="mut">مفيش طلبات.</div>';
+  }).catch(function(e){$('out').innerHTML='<div class="bad">'+esc(e.code||e.message)+'</div>'});
+}
+function mark(id,st){
+  var n=prompt('ملاحظة (اختياري)')||null;
+  if(!confirm('تأكيد: '+st))return;
+  api('quiz_admin_mark',{p_secret:SECRET,p_id:id,p_status:st,p_note:n}).then(loadW).catch(function(e){alert(e.code||e.message)});
+}
+$('load').onclick=loadW;
+</script>
+</body></html>

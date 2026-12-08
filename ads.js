@@ -1,11 +1,33 @@
-/* Ad layer: Adsterra (Social Bar + Native Banner). No rewarded ads: points never depend on ads. */
+/* طبقة الإعلانات: المساحات جاهزة في التصميم، ومفيش كود شبكة محطوط غير لما الشبكة تتحقق.
+   للتفعيل: حط كود الشبكة في place() تحت، وخلي QCFG.ads.enabled = true في config.js */
 window.Ads=(function(){
- var loaded={};var ON=!!(window.QCFG.ads||{}).enabled;
- function load(src,attrs,id){if(!ON||loaded[id])return;loaded[id]=1;var s=document.createElement('script');s.src=src;s.async=true;s.setAttribute('data-cfasync','false');if(attrs)for(var k in attrs)s.setAttribute(k,attrs[k]);document.body.appendChild(s)}
- var nativeOn=false;
- function native(){if(!ON||nativeOn)return;nativeOn=true;var b=document.getElementById('adBanner');b.textContent='';var d=document.createElement('div');d.id='container-2f82ce7722c4c5b11a02a14a59f50ca9';b.appendChild(d);load('https://bauval.org/21/2f82ce7722c4c5b11a02a14a59f50ca9',{fetchpriority:'high'},'native')}
- return{
-  banner:function(on){var b=document.getElementById('adBanner');b.style.display=(on&&ON)?'flex':'none';if(on)native()},
-  interstitial:function(done){load('https://bauval.org/14/8151c2591fc34a8c63dc0985bbf5327f',null,'social');done(true)},
+ var C=(window.QCFG&&window.QCFG.ads)||{};
+ var ON=!!C.enabled;
+ function $(id){return document.getElementById(id)}
+ function place(slot,host){
+   if(!host)return;
+   /* TODO(network): كود الشبكة بيتحط هنا (script أو iframe) بدل العنصر ده. */
+   var d=document.createElement('div');
+   d.className='adph';
+   d.setAttribute('data-slot',slot);
+   d.textContent='مساحة إعلانية';
+   host.appendChild(d);
+ }
+ return {
+  banner:function(on){
+   var b=$('adBanner');if(!b)return;
+   if(!on){b.classList.remove('on');b.innerHTML='';return}
+   b.classList.add('on');
+   if(!b.firstChild)place('banner',b);
+  },
+  interstitial:function(done){
+   if(!ON){done(false);return}
+   var f=$('adFull');if(!f){done(false);return}
+   var box=$('adBox');box.innerHTML='';place('full',box);
+   f.classList.add('on');
+   var t=setTimeout(function(){f.classList.remove('on');done(true)},(C.fakeSeconds||3)*1000);
+   f.onclick=function(){clearTimeout(t);f.classList.remove('on');done(true)};
+  },
   rewarded:function(done){done(false)}
- }})();
+ };
+})();

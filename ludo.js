@@ -13,7 +13,7 @@ var HOME=[
 var YARD=[[0,9],[0,0],[9,0],[9,9]];
 var START=[0,13,26,39];
 var SAFE={0:1,8:1,13:1,21:1,26:1,34:1,39:1,47:1};
-var COL=['#22c55e','#ef4444','#eab308','#3b82f6'];
+var COL=['#5fb49c','#d9695f','#e3b366','#7aa7e0'];
 var NAMES=['أنت','أحمر','أصفر','أزرق'];
 var YARDPOS=[
  [[1.5,10.5],[3.5,10.5],[1.5,12.5],[3.5,12.5]],
@@ -155,7 +155,7 @@ function draw(){
   if(!ctx)return;
   var size=cell*15;
   ctx.clearRect(0,0,size,size);
-  ctx.fillStyle='#0b1230';ctx.fillRect(0,0,size,size);
+  ctx.fillStyle='#0d151d';ctx.fillRect(0,0,size,size);
   // yards
   for(var p=0;p<4;p++){
     var o=YARD[p];
@@ -167,11 +167,11 @@ function draw(){
   // ring cells
   for(var i=0;i<52;i++){
     var c=PATH[i];
-    ctx.fillStyle=SAFE[i]?'#1b2a5e':'#131c42';
-    ctx.strokeStyle='#25316b';ctx.lineWidth=1;
+    ctx.fillStyle=SAFE[i]?'#1b2a35':'#151f29';
+    ctx.strokeStyle='#243141';ctx.lineWidth=1;
     roundRect(c[0]*cell+1,c[1]*cell+1,cell-2,cell-2,cell*0.18);
     ctx.fill();ctx.stroke();
-    if(SAFE[i]){ctx.fillStyle='#5b6bb5';ctx.beginPath();ctx.arc(cx(c[0]),cy(c[1]),cell*0.16,0,7);ctx.fill();}
+    if(SAFE[i]){ctx.fillStyle='#6b8299';ctx.beginPath();ctx.arc(cx(c[0]),cy(c[1]),cell*0.16,0,7);ctx.fill();}
   }
   // home columns
   for(var p2=0;p2<4;p2++){
@@ -183,11 +183,11 @@ function draw(){
     }
   }
   // center
-  ctx.fillStyle='#0f1838';ctx.beginPath();
+  ctx.fillStyle='#111a24';ctx.beginPath();
   ctx.moveTo(6*cell,6*cell);ctx.lineTo(9*cell,6*cell);ctx.lineTo(7.5*cell,7.5*cell);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#0f1838';ctx.beginPath();
+  ctx.fillStyle='#111a24';ctx.beginPath();
   ctx.moveTo(9*cell,9*cell);ctx.lineTo(6*cell,9*cell);ctx.lineTo(7.5*cell,7.5*cell);ctx.closePath();ctx.fill();
-  ctx.strokeStyle='#2a3775';ctx.strokeRect(6*cell,6*cell,3*cell,3*cell);
+  ctx.strokeStyle='#2c3a49';ctx.strokeRect(6*cell,6*cell,3*cell,3*cell);
 
   // tokens
   var hl=(G&&G.rolled&&!G.players[G.turn].ai)?canMove(G.turn,G.dice):[];
@@ -214,8 +214,8 @@ function draw(){
       }
       ctx.beginPath();ctx.arc(x,y,r,0,7);
       ctx.fillStyle=COL[pp];ctx.fill();
-      ctx.lineWidth=2;ctx.strokeStyle='#0b1230';ctx.stroke();
-      ctx.fillStyle='#0b1230';ctx.font='bold '+(cell*0.34)+'px system-ui,sans-serif';
+      ctx.lineWidth=2;ctx.strokeStyle='#0d151d';ctx.stroke();
+      ctx.fillStyle='#0d151d';ctx.font='bold '+(cell*0.34)+'px system-ui,sans-serif';
       ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(t+1),x,y+1);
     }
   }
@@ -259,7 +259,7 @@ var Ludo={
     if(!cv){cv=$('ludoCv');if(cv)ctx=cv.getContext('2d');}
     newGame(n);
     resize();
-    $('ludoDice').textContent='🎲';
+    $('ludoDice').textContent='ارمِ';
     $('ludoDice').onclick=function(){roll();};
     $('ludoTurn').textContent='دورك — ارمِ الزهر';
     draw();
@@ -278,7 +278,7 @@ function tick(){
     var who=G.players[G.turn];
     $('ludoTurn').textContent=G.done?(NAMES[G.winner]+' كسب!'):(who.ai?'دور '+NAMES[G.turn]+' (كمبيوتر)':'دورك — '+(G.rolled?'اختار قطعة':'ارمِ الزهر'));
     $('ludoMsg').textContent=G.msg||'';
-    $('ludoDice').textContent=G.dice?['⚀','⚁','⚂','⚃','⚄','⚅'][G.dice-1]:'🎲';
+    $('ludoDice').textContent=G.dice?String(G.dice):'ارمِ';
     $('ludoDice').disabled=G.done||G.rolled||who.ai;
     var sc=[0,0,0,0];
     for(var p=0;p<4;p++){if(!G.players[p].active)continue;var h=0;for(var i=0;i<4;i++)if(G.players[p].tokens[i]===56)h++;sc[p]=h;}
