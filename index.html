@@ -24,7 +24,7 @@ body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:radial-gradient(820px 460px at 78% -12%,#1a2a3a 0%,transparent 62%),radial-gradient(620px 380px at 4% 2%,#16202b 0%,transparent 58%)}
 a{color:var(--gold);text-decoration:none}
 .ic{width:22px;height:22px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#app{max-width:1120px;margin:0 auto;padding:14px 14px calc(92px + env(safe-area-inset-bottom))}
+#app{max-width:1120px;margin:0 auto;padding:14px 14px calc(100px + env(safe-area-inset-bottom))}
 
 /* ---------- header ---------- */
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:2px 0 16px}
@@ -163,10 +163,10 @@ nav button.on{color:var(--gold)}
 }
 
 /* ---------- ads ---------- */
-#adBanner{position:fixed;left:0;right:0;bottom:calc(54px + env(safe-area-inset-bottom));z-index:5;display:none;justify-content:center;padding:0 10px 6px}
+#adBanner{display:none;justify-content:center;margin:4px 0 10px}
 #adBanner.on{display:flex}
 .adph{width:100%;max-width:520px;min-height:46px;border:1px dashed #33414f;border-radius:10px;background:#0f161ecc;display:flex;align-items:center;justify-content:center;color:#5f6f80;font-size:11px;letter-spacing:.3px}
-@media(min-width:900px){#adBanner{bottom:0}}
+@media(min-width:900px){#adBanner{margin-top:10px}}
 #adFull{position:fixed;inset:0;background:#05090de8;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;z-index:30}
 #adFull.on{display:flex}
 #adFull .box{width:min(86vw,340px);height:240px;border:1px dashed #3a4a5b;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#5f6f80;text-align:center;padding:12px;font-size:12px}
@@ -360,9 +360,9 @@ nav button.on{color:var(--gold)}
       </div>
     </div>
   </section>
+  <div id="adBanner"></div>
 </div>
 
-<div id="adBanner"></div>
 <nav>
   <button class="on" data-s="home"><svg class="ic"><use href="#i-home"/></svg>الرئيسية</button>
   <button data-s="board"><svg class="ic"><use href="#i-trophy"/></svg>المتصدرين</button>
