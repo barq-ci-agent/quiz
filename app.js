@@ -149,7 +149,9 @@ function wallet(){
     var m=S.me||{};$('wList').innerHTML=(m.withdrawals&&m.withdrawals.length)?m.withdrawals.map(function(w){var s=ST[w.status]||[w.status,''];return '<div class="row"><span>'+num(w.points)+' = '+w.amount+' ج<br><span class="mut">'+(w.method==='vodafone'?'فودافون كاش':'إنستاباي')+' · '+esc(w.account)+'</span></span><span><span class="pill '+s[1]+'">'+s[0]+'</span>'+(w.status==='pending'?'<br><button class="ghost" data-cw="'+w.id+'">إلغاء</button>':'')+'</span></div>'}).join(''):'<div class="mut">مفيش طلبات.</div>';
     $('wLedger').innerHTML=(m.ledger&&m.ledger.length)?m.ledger.map(function(l){return '<div class="row"><span>'+(KIND[l.kind]||l.kind)+'<br><span class="mut">'+new Date(l.at).toLocaleString('ar-EG')+'</span></span><b class="'+(l.delta>=0?'pos':'neg')+'" dir="ltr">'+(l.delta>=0?'+':'')+num(l.delta)+'</b></div>'}).join(''):'<div class="mut">مفيش عمليات.</div>'})
 }
-api('quiz_config').then(function(c){Object.keys(c).forEach(function(k){var v=parseFloat(c[k]);cfg[k]=isNaN(v)?c[k]:v});rateUI()}).catch(function(){});
+/* config.js هو مصدر الحقيقة للمعدل والحد الأدنى، فبنستثنيهم من إعدادات السيرفر. */
+var FILE_KEYS={points_per_egp:1,min_withdraw_points:1};
+api('quiz_config').then(function(c){Object.keys(c).forEach(function(k){if(FILE_KEYS[k])return;var v=parseFloat(c[k]);cfg[k]=isNaN(v)?c[k]:v});rateUI()}).catch(function(){});
 $('wMethod').onchange=function(){$('wAccLbl').textContent=this.value==='vodafone'?'رقم المحفظة (فودافون كاش)':'عنوان إنستاباي أو رقم الموبايل'};
 $('wGo').onclick=function(){var pts=parseInt($('wAmt').value,10);if(!pts){toast('اكتب عدد النقاط');return}if(!confirm('تأكيد سحب '+num(pts)+' نقطة ('+(pts/cfg.points_per_egp)+' جنيه) إلى '+$('wAcc').value+'؟'))return;
   api('quiz_withdraw',{p_token:S.token,p_points:pts,p_method:$('wMethod').value,p_account:$('wAcc').value}).then(function(r){P=r.profile;toast('اتسجل الطلب. هيتراجع ويتحوّل يدوي');$('wAmt').value='';wallet()}).catch(function(e){toast(msg(e))})};
