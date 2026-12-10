@@ -41,14 +41,16 @@ code{font-family:ui-monospace,monospace;font-size:12.5px;background:#0e1720;padd
 <h1>طلبات السحب</h1>
 <div class="sub">سؤال وجواب — مراجعة السحب وتأكيد الدفع</div>
 
-<div class="card">
+<div class="card" id="loginCard">
   <h2>الدخول</h2>
-  <label>مفتاح الأدمن</label>
-  <input id="key" type="password" placeholder="المفتاح السري" autocomplete="off">
+  <label>كلمة سر الأدمن</label>
+  <input id="key" type="password" placeholder="كلمة السر" autocomplete="current-password">
   <div style="margin-top:10px"><button class="pri" id="login">دخول</button> <span id="loginMsg" class="mut"></span></div>
+  <div class="hint">الدخول بيعمل جلسة مؤقتة لمدة 12 ساعة، وبعدها بتحتاج تدخل تاني. الجلسة بتتقفل بزر الخروج أو لو الجهاز اتقفل.</div>
 </div>
 
 <div id="panel" style="display:none">
+  <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="mut" id="sessMsg">الجلسة شغالة</span><button id="logout">خروج</button></div>
 
   <div class="card">
     <h2>معدل النقاط</h2>
@@ -87,13 +89,24 @@ code{font-family:ui-monospace,monospace;font-size:12.5px;background:#0e1720;padd
 <script>
 var C=window.QCFG;
 var $=function(i){return document.getElementById(i)};
-var SECRET='';
+var TOK='', TOK_KEY='qadm_tok';
 function api(f,a){
   return fetch(C.url+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:C.key,Authorization:'Bearer '+C.key,'Content-Type':'application/json'},body:JSON.stringify(a||{})})
     .then(function(r){return r.json().then(function(j){if(!r.ok){var e=new Error(j.message||j.hint||'error');e.code=j.message;throw e}return j})});
 }
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function fmt(n){return Number(n||0).toLocaleString('en-US')}
+
+/* التوكن بيتخزن في sessionStorage — بيتمسح لما التاب يتقفل */
+function saveTok(t,exp){try{sessionStorage.setItem(TOK_KEY,JSON.stringify({t:t,exp:exp}))}catch(e){}}
+function loadTok(){
+  try{var v=JSON.parse(sessionStorage.getItem(TOK_KEY)||'null');
+    if(!v||!v.t)return '';
+    if(v.exp&&new Date(v.exp).getTime()<Date.now()){sessionStorage.removeItem(TOK_KEY);return ''}
+    return v.t;
+  }catch(e){return ''}
+}
+function clearTok(){try{sessionStorage.removeItem(TOK_KEY)}catch(e){}}
 
 /* المعدل من الملف — مصدر الحقيقة الوحيد */
 function rateUI(){
@@ -102,19 +115,46 @@ function rateUI(){
   $('minw').textContent=fmt(min)+' نقطة';
 }
 
+function showPanel(){
+  $('loginCard').style.display='none';
+  $('panel').style.display='block';
+  $('loginMsg').textContent='';
+  rateUI(); loadW();
+}
+function backToLogin(msg){
+  TOK=''; clearTok();
+  $('panel').style.display='none';
+  $('loginCard').style.display='block';
+  $('loginMsg').innerHTML='<span class="bad">'+esc(msg)+'</span>';
+}
+function sessionExpired(e){
+  return /forbidden|expired|jwt/.test((e&&e.code)||'');
+}
+
 $('login').onclick=function(){
-  var k=$('key').value.trim(); if(!k){$('loginMsg').textContent='اكتب المفتاح';return}
-  $('loginMsg').textContent='بنحمّل…';
-  api('quiz_admin_list',{p_secret:k,p_status:'pending'}).then(function(){
-    SECRET=k;$('panel').style.display='block';$('loginMsg').textContent='';rateUI();loadW();
+  var k=$('key').value.trim();
+  if(!k){$('loginMsg').textContent='اكتب كلمة السر';return}
+  $('loginMsg').textContent='بنتحقق…';
+  api('quiz_admin_login',{p_pass:k}).then(function(r){
+    TOK=r.token; saveTok(r.token,r.expires_at); $('key').value='';
+    $('sessMsg').textContent='الجلسة شغالة لحد '+new Date(r.expires_at).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
+    showPanel();
   }).catch(function(e){
-    $('loginMsg').innerHTML='<span class="bad">'+(/forbidden|bad_secret|bad_admin/.test(e.code||'')?'المفتاح غلط':'حصلت مشكلة: '+esc(e.code||e.message))+'</span>';
+    var m=/rate_limited/.test(e.code||'')?'محاولات كتير — استنى 10 دقايق وجرب تاني'
+        :(/forbidden/.test(e.code||'')?'كلمة السر غلط':'حصلت مشكلة: '+esc(e.code||e.message));
+    $('loginMsg').innerHTML='<span class="bad">'+m+'</span>';
   });
 };
 
+$('logout').onclick=function(){
+  if(TOK){api('quiz_admin_logout',{p_token:TOK}).catch(function(){})}
+  backToLogin('خرجت. الجلسة اتلغت.');
+};
+
 function loadW(){
+  if(!TOK){backToLogin('الجلسة انتهت — ادخل تاني');return}
   $('out').innerHTML='<div class="mut">بنحمّل…</div>';
-  api('quiz_admin_list',{p_secret:SECRET,p_status:$('st').value}).then(function(r){
+  api('quiz_admin_list',{p_token:TOK,p_status:$('st').value}).then(function(r){
     $('stats').textContent='لاعبين: '+r.stats.users+' · نقاط خارج السحب: '+fmt(r.stats.points_outstanding);
     $('out').innerHTML=r.items.length?r.items.map(function(w){
       return '<div class="wd"><b>#'+w.id+' '+esc(w.username)+'</b> <span class="pill">'+esc(w.status)+'</span><br>'+
@@ -125,13 +165,24 @@ function loadW(){
         (w.status==='pending'?'<div style="margin-top:10px;display:flex;gap:8px"><button onclick="mark('+w.id+',\'paid\')">تم الدفع</button><button class="danger" onclick="mark('+w.id+',\'rejected\')">رفض وإرجاع النقاط</button></div>':'')+
       '</div>';
     }).join(''):'<div class="mut">مفيش طلبات.</div>';
-  }).catch(function(e){$('out').innerHTML='<div class="bad">'+esc(e.code||e.message)+'</div>'});
+  }).catch(function(e){
+    if(sessionExpired(e)){backToLogin('الجلسة انتهت — ادخل تاني');return}
+    $('out').innerHTML='<div class="bad">'+esc(e.code||e.message)+'</div>';
+  });
 }
 function mark(id,st){
+  if(!TOK){backToLogin('الجلسة انتهت — ادخل تاني');return}
   var n=prompt('ملاحظة (اختياري)')||null;
   if(!confirm('تأكيد: '+st))return;
-  api('quiz_admin_mark',{p_secret:SECRET,p_id:id,p_status:st,p_note:n}).then(loadW).catch(function(e){alert(e.code||e.message)});
+  api('quiz_admin_mark',{p_token:TOK,p_id:id,p_status:st,p_note:n}).then(loadW).catch(function(e){
+    if(sessionExpired(e)){backToLogin('الجلسة انتهت — ادخل تاني');return}
+    alert(e.code||e.message);
+  });
 }
 $('load').onclick=loadW;
+
+/* لو فيه جلسة محفوظة في التاب، نكمل بيها على طول */
+TOK=loadTok();
+if(TOK){$('sessMsg').textContent='الجلسة شغالة';showPanel();}
 </script>
 </body></html>
